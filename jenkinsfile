@@ -51,7 +51,7 @@ pipeline {
     }
     post {
         always {
-            junit 'test-results/test'
+            junit 'jest-results/test'
         }
     }
 }
