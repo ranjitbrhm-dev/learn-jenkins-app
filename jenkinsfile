@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     stages {
-        /*
+
 
         stage('Build') {
             agent {
@@ -22,7 +22,7 @@ pipeline {
                 '''
             }
         }
-        */
+
 
         stage('Tests') {
             parallel {
@@ -70,6 +70,14 @@ pipeline {
                         }
                     }
                 }
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh '''
+                    npm install -g netlify-cliÍ˝
+                    node_modules/.bin/netlify --version
+                '''
             }
         }
     }
