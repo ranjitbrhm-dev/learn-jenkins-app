@@ -81,6 +81,7 @@ pipeline {
             }
             steps {
                 sh '''
+                    apk add --no-cache vips-dev build-base python3
                     npm install -g netlify-cli
                     netlify --version
                 '''
