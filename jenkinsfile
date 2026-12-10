@@ -2,6 +2,7 @@ pipeline {
     agent any
     environment {
         NETLIFY_SITE_ID = '835b32f9-25cb-4ded-b0b8-c8460beb22a9'
+        NETLIFY_AUTH_TOKEN = credentials('netlify-token')
     }
     stages {
 
@@ -87,6 +88,7 @@ pipeline {
                     npm install -g netlify-cli
                     netlify --version
                     echo "deploying to site id" $NETLIFY_SITE_ID
+                    netlify status
                 '''
             }
         }
