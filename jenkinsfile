@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        NETLIFY_SITE_ID = '835b32f9-25cb-4ded-b0b8-c8460beb22a9'
+        NETLIFY_SITE_ID = '835b32f9-25cb-4ded-b0b8-c8460beb22a9' // Verify this ID (contains non-hex 'j')
         NETLIFY_AUTH_TOKEN = credentials('netlify-token')
     }
 
@@ -39,8 +39,7 @@ pipeline {
 
                     steps {
                         sh '''
-                            #test -f build/index.html
-                            npm test
+                            CI=true npm test
                         '''
                     }
                     post {
@@ -61,9 +60,11 @@ pipeline {
                     steps {
                         sh '''
                             npm install serve
-                            node_modules/.bin/serve -s build &
+                            node_modules/.bin/serve -s build >/dev/null 2>&1 &
+                            SERVER_PID=$!
                             sleep 10
-                            npx playwright test  --reporter=html
+                            npx playwright test --reporter=html
+                            kill $SERVER_PID || true
                         '''
                     }
 
@@ -109,7 +110,7 @@ pipeline {
 
             steps {
                 sh '''
-                    npx playwright test  --reporter=html
+                    npx playwright test --reporter=html
                 '''
             }
 
