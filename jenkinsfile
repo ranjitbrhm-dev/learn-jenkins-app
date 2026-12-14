@@ -85,11 +85,12 @@ pipeline {
             }
             steps {
                 sh '''
-                    npm install netlify-cli
-                    node_modules/.bin/netlify --version
-                    echo "Deploying to production. Site ID: $NETLIFY_SITE_ID"
-                    node_modules/.bin/netlify status
-                    node_modules/.bin/netlify deploy --dir=build --prod
+                    apk add --no-cache vips-dev build-base python3 bash
+                    npm install -g netlify-cli
+                    netlify --version
+                    echo "deploying to site id" $NETLIFY_SITE_ID
+                    netlify status
+                    netlify deploy --dir=build --prod --no-build
                 '''
             }
         }
