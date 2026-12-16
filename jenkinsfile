@@ -94,6 +94,11 @@ pipeline {
                         '''
                     }
                 }
+        stage('wait for approval') {
+            steps {
+                input cancel: 'no', id: 'Generate', message: 'ready to deploy?', ok: 'proceed'
+            }
+        }
         stage('Deploy') {
             agent {
                 docker {
