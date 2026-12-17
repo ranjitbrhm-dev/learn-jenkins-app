@@ -76,33 +76,39 @@ pipeline {
                 }
             }
         }
+
         stage('Deploy - staging') {
-                    agent {
-                        docker {
-                            image 'node:18-alpine'
-                            reuseNode true
-                        }
-                    }
-                    steps {
-                        sh '''
-                            apk add --no-cache vips-dev build-base python3 bash
-                            npm install -g netlify-cli node-jq
-                            netlify --version
-                            echo "deploying to site id" $NETLIFY_SITE_ID
-                            netlify status
-                            netlify deploy --dir=build --no-build --json > deploy-output.json
-                        '''
-                        script {
-                            env.staging_url = sh(script: "node-jq -r '.deploy_url' deploy-output.json", returnStdout: true)
-                        }
-                    }
-                    
+            agent {
+                docker {
+                    image 'node:18-alpine'
+                    reuseNode true
                 }
+            }
+            steps {
+                sh '''
+                    apk add --no-cache vips-dev build-base python3 bash jq
+                    npm install -g netlify-cli
+                    netlify --version
+                    echo "deploying to site id" $NETLIFY_SITE_ID
+                    netlify status
+                    netlify deploy --dir=build --no-build --json > deploy-output.json
+                '''
+                script {
+                    env.staging_url = sh(
+                        script: "jq -r '.deploy_url' deploy-output.json",
+                        returnStdout: true
+                    ).trim()
+                    echo "Staging URL: ${env.staging_url}"
+                }
+            }
+        }
+
         stage('wait for approval') {
             steps {
                 input cancel: 'no', id: 'Generate', message: 'ready to deploy?', ok: 'proceed'
             }
         }
+
         stage('Deploy') {
             agent {
                 docker {
@@ -131,11 +137,12 @@ pipeline {
             }
 
             environment {
-                CI_ENVIRONMENT_URL = '${env.staging_url}'
+                CI_ENVIRONMENT_URL = "${env.staging_url}"
             }
 
             steps {
                 sh '''
+                    echo "Testing URL: $CI_ENVIRONMENT_URL"
                     npx playwright test --reporter=html
                 '''
             }
