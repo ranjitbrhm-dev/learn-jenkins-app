@@ -86,13 +86,17 @@ pipeline {
                     steps {
                         sh '''
                             apk add --no-cache vips-dev build-base python3 bash
-                            npm install -g netlify-cli
+                            npm install -g netlify-cli node-jq
                             netlify --version
                             echo "deploying to site id" $NETLIFY_SITE_ID
                             netlify status
-                            netlify deploy --dir=build --no-build
+                            netlify deploy --dir=build --no-build --json > deploy-output.json
                         '''
+                        script {
+                            env.staging_url = sh(script: "node-jq -r '.deploy_url' deploy-output.json", returnStdout: true)
+                        }
                     }
+                    
                 }
         stage('wait for approval') {
             steps {
@@ -127,7 +131,7 @@ pipeline {
             }
 
             environment {
-                CI_ENVIRONMENT_URL = 'https://splendorous-basbousa-9d7844.netlify.app/'
+                CI_ENVIRONMENT_URL = '${env.staging_url}'
             }
 
             steps {
