@@ -4,6 +4,7 @@ pipeline {
     environment {
         NETLIFY_SITE_ID = '835b32f9-25cb-4ded-b0b8-c8460beb22a9' // Verify this ID (contains non-hex 'j')
         NETLIFY_AUTH_TOKEN = credentials('netlify-token')
+        REACT_APP_VERSION = '1.2.3'
     }
 
     stages {
@@ -100,12 +101,6 @@ pipeline {
                     ).trim()
                     echo "Staging URL: ${env.staging_url}"
                 }
-            }
-        }
-
-        stage('wait for approval') {
-            steps {
-                input cancel: 'no', id: 'Generate', message: 'ready to deploy?', ok: 'proceed'
             }
         }
 
